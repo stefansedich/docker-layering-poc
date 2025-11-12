@@ -1,5 +1,5 @@
-ARG BASE_IMAGE="TODO"
-FROM ${BASE_IMAGE} AS base
+ARG PYTHON_IMAGE="python:latest"
+FROM ${PYTHON_IMAGE} AS base
 
 WORKDIR /app
 
@@ -13,9 +13,7 @@ RUN apt-get update && \
 
 RUN pip install --no-cache-dir --upgrade \
       pip==25.3 \
-      pipx==1.8.0
-
-RUN pipx install uv
+      uv==0.9.8
 
 FROM base AS build
 
@@ -25,12 +23,16 @@ RUN uv sync --no-install-project
 COPY . .
 RUN uv sync
 
-FROM base-slim AS package
-
-COPY --chown=1000:1000 --from=build /app ./
-RUN uv sync --no-dev
+FROM base-slim AS package-stage
 
 RUN groupadd -g 1000 service && \
     useradd -r -m -u 1000 -g 1000 service
 
-# USER service
+COPY --chown=1000:1000 --from=build /app ./
+RUN uv sync --no-dev
+
+FROM package-stage AS package
+
+USER service
+EXPOSE 8080
+CMD ["uv", "run", "--no-sync", "uvicorn", "main:app"]

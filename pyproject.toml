@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
     "boto3>=1.40.71",
+    "fastapi[standard]>=0.121.1",
     "psycopg[c]>=3.2.12",
 ]
 

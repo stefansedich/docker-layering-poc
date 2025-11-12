@@ -17,7 +17,7 @@ target "base" {
   target     = "base"
   
   args = {
-    BASE_IMAGE = "python:3.14-trixie"
+    PYTHON_IMAGE = "python:3.14-trixie"
   }
 }
 
@@ -26,7 +26,7 @@ target "base-slim" {
   target     = "base"
 
   args = {
-    BASE_IMAGE = "python:3.14-slim-trixie"
+    PYTHON_IMAGE = "python:3.14-slim-trixie"
   }
 }
 
@@ -50,7 +50,7 @@ target "build" {
 
 target "package-base" {
   dockerfile = "cwd://.docker/Dockerfile"
-  target     = "package"
+  target     = "package-stage"
 
   contexts = {
     base      = "target:base"
@@ -58,14 +58,26 @@ target "package-base" {
   }
 }
 
-target "package" {
-  inherits = ["_common"]
+target "package-stage" {
+  inherits   = ["_common"]
   dockerfile = "cwd://Dockerfile.package"
   
   contexts = {
     base      = "target:package-base"
   }
-} 
+}
+
+target "package" {
+  inherits   = ["_common"]
+  dockerfile = "cwd://.docker/Dockerfile"
+  target     = "package"
+
+  contexts = {
+    base          = "target:base"
+    base-slim     = "target:base-slim"
+    package-stage = "target:package-stage"
+  }
+}
 
 group "default" {
   targets = ["build"]
