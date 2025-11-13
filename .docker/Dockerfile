@@ -13,15 +13,14 @@ RUN apt-get update && \
 
 RUN pip install --no-cache-dir --upgrade \
       pip==25.3 \
-      uv==0.9.8
+      poetry==2.2.1
 
 FROM base AS build
 
-COPY Makefile pyproject.toml uv.lock ./
-RUN uv sync --no-install-project
+COPY Makefile pyproject.toml poetry.lock ./
+RUN poetry install --no-root
 
 COPY . .
-RUN uv sync
 
 FROM base-slim AS package-stage
 
@@ -29,10 +28,10 @@ RUN groupadd -g 1000 service && \
     useradd -r -m -u 1000 -g 1000 service
 
 COPY --chown=1000:1000 --from=build /app ./
-RUN uv sync --no-dev
+RUN poetry install --without dev --no-root
 
 FROM package-stage AS package
 
 USER service
 EXPOSE 8080
-CMD ["uv", "run", "--no-sync", "uvicorn", "main:app"]
+CMD ["poetry", "run", "uvicorn", "main:app"]
