@@ -5,4 +5,4 @@ DOCKER_TARGET ?= build
 docker:
 	IMAGE=$(DOCKER_IMAGE) \
 	IMAGE_TAG=$(DOCKER_IMAGE_TAG) \
-	docker buildx bake --file .docker/docker-bake.hcl build $(DOCKER_TARGET)
+	docker buildx bake --file .docker/docker-bake.hcl $(DOCKER_TARGET)

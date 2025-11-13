@@ -15,6 +15,7 @@ target "_common" {
 target "base" {
   dockerfile = "cwd://.docker/Dockerfile"
   target     = "base"
+  output     = ["type=cacheonly"]
   
   args = {
     PYTHON_IMAGE = "python:3.14-trixie"
@@ -24,6 +25,7 @@ target "base" {
 target "base-slim" {
   dockerfile = "cwd://.docker/Dockerfile"
   target     = "base"
+  output     = ["type=cacheonly"]
 
   args = {
     PYTHON_IMAGE = "python:3.14-slim-trixie"
@@ -33,6 +35,7 @@ target "base-slim" {
 target "build-base" {
   dockerfile = "cwd://.docker/Dockerfile"
   target     = "build"
+  output     = ["type=cacheonly"]
 
   contexts = {
     base = "target:base"
@@ -41,16 +44,18 @@ target "build-base" {
 
 target "build" {
   inherits   = ["_common"]
-  dockerfile = "cwd://Dockerfile.build"
+  dockerfile = "cwd://Dockerfile"
+  target     = "build"
 
   contexts = {
-    base = "target:build-base"
+    build-base = "target:build-base"
   }
 }
 
 target "package-base" {
   dockerfile = "cwd://.docker/Dockerfile"
   target     = "package-stage"
+  output     = ["type=cacheonly"]
 
   contexts = {
     base      = "target:base"
@@ -59,11 +64,13 @@ target "package-base" {
 }
 
 target "package-stage" {
-  inherits   = ["_common"]
-  dockerfile = "cwd://Dockerfile.package"
+  dockerfile = "cwd://Dockerfile"
+  target     = "package"
+  output     = ["type=cacheonly"]
   
   contexts = {
-    base      = "target:package-base"
+    build-base   = "target:build"
+    package-base = "target:package-base"
   }
 }
 

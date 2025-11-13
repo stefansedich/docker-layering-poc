@@ -1,4 +1,4 @@
-FROM build-base as build
+FROM build-base AS build
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
@@ -6,7 +6,9 @@ RUN apt-get update && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
-FROM package-base as package
+RUN pip install botocore
+
+FROM package-base AS package
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
